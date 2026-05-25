@@ -1,4 +1,4 @@
-import db from "../db.server";
+import db, { withDatabaseTimeout } from "../db.server";
 import { isFooterUnlocked } from "../utils/planUtils";
 
 export const INITIAL_FOOTERS = [
@@ -141,43 +141,78 @@ export const INITIAL_FOOTERS = [
 ];
 
 export async function seedFooters() {
-  const count = await db.footerTemplate.count();
+  const count = await withDatabaseTimeout(
+    db.footerTemplate.count(),
+    "Footer template count",
+  );
+
   if (count === 0) {
-    await db.footerTemplate.createMany({
-      data: INITIAL_FOOTERS,
-    });
+    await withDatabaseTimeout(
+      db.footerTemplate.createMany({
+        data: INITIAL_FOOTERS,
+      }),
+      "Footer template seed",
+    );
   }
 }
 
 export async function getFooters() {
-  await seedFooters();
-  return db.footerTemplate.findMany();
+  try {
+    await seedFooters();
+    return await withDatabaseTimeout(
+      db.footerTemplate.findMany(),
+      "Footer template lookup",
+    );
+  } catch (error) {
+    console.warn(`Using in-memory footer templates: ${error.message}`);
+    return INITIAL_FOOTERS;
+  }
 }
 
 export async function getFooter(id) {
-  return db.footerTemplate.findUnique({ where: { id } });
+  try {
+    const footer = await withDatabaseTimeout(
+      db.footerTemplate.findUnique({ where: { id } }),
+      "Footer template lookup",
+    );
+
+    return footer || INITIAL_FOOTERS.find((template) => template.id === id);
+  } catch (error) {
+    console.warn(`Using in-memory footer template ${id}: ${error.message}`);
+    return INITIAL_FOOTERS.find((template) => template.id === id);
+  }
 }
 
 export async function getInstalledFooter(shop) {
-  return db.installedFooter.findUnique({ where: { shop } });
+  try {
+    return await withDatabaseTimeout(
+      db.installedFooter.findUnique({ where: { shop } }),
+      "Installed footer lookup",
+    );
+  } catch (error) {
+    console.warn(`Skipping installed footer lookup for ${shop}: ${error.message}`);
+    return null;
+  }
 }
 
 export async function saveInstalledFooter(shop, footerId, customizationData) {
-  return db.installedFooter.upsert({
-    where: { shop },
-    create: {
-      shop,
-      footerId,
-      customizationData,
-      active: true,
-    },
-    update: {
-      footerId,
-      customizationData,
-      active: true,
-    },
-  });
+  return withDatabaseTimeout(
+    db.installedFooter.upsert({
+      where: { shop },
+      create: {
+        shop,
+        footerId,
+        customizationData,
+        active: true,
+      },
+      update: {
+        footerId,
+        customizationData,
+        active: true,
+      },
+    }),
+    "Installed footer save",
+  );
 }
 
 export { isFooterUnlocked };
-

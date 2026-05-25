@@ -3,7 +3,7 @@ import { useLoaderData, useSubmit, useNavigate, useNavigation } from "@remix-run
 import { Page, Card, Text, BlockStack, Banner } from "@shopify/polaris";
 import { authenticate } from "../shopify.server";
 import { PLAN_PRO, PLAN_ADVANCED } from "../billing.server";
-import db from "../db.server";
+import db, { withDatabaseTimeout } from "../db.server";
 import { useState, useEffect } from "react";
 
 const SHOPIFY_BILLING_ACTION_TIMEOUT_MS = 20000;
@@ -56,18 +56,21 @@ export const action = async ({ request }) => {
         "Shopify billing request",
       );
 
-      await db.subscription.upsert({
-        where: { shop: session.shop },
-        create: {
-          shop: session.shop,
-          plan: "Pro",
-          active: true,
-        },
-        update: {
-          plan: "Pro",
-          active: true,
-        },
-      });
+      await withDatabaseTimeout(
+        db.subscription.upsert({
+          where: { shop: session.shop },
+          create: {
+            shop: session.shop,
+            plan: "Pro",
+            active: true,
+          },
+          update: {
+            plan: "Pro",
+            active: true,
+          },
+        }),
+        "Subscription save",
+      );
     } else if (plan === "Advanced") {
       await withTimeout(
         billing.request({
@@ -79,18 +82,21 @@ export const action = async ({ request }) => {
         "Shopify billing request",
       );
 
-      await db.subscription.upsert({
-        where: { shop: session.shop },
-        create: {
-          shop: session.shop,
-          plan: "Advanced",
-          active: true,
-        },
-        update: {
-          plan: "Advanced",
-          active: true,
-        },
-      });
+      await withDatabaseTimeout(
+        db.subscription.upsert({
+          where: { shop: session.shop },
+          create: {
+            shop: session.shop,
+            plan: "Advanced",
+            active: true,
+          },
+          update: {
+            plan: "Advanced",
+            active: true,
+          },
+        }),
+        "Subscription save",
+      );
     }
 
     return json({ success: true, newPlan: plan });
@@ -122,18 +128,21 @@ export const action = async ({ request }) => {
       }
     }
 
-    await db.subscription.upsert({
-      where: { shop: session.shop },
-      create: {
-        shop: session.shop,
-        plan: "Free",
-        active: false,
-      },
-      update: {
-        plan: "Free",
-        active: false,
-      },
-    });
+    await withDatabaseTimeout(
+      db.subscription.upsert({
+        where: { shop: session.shop },
+        create: {
+          shop: session.shop,
+          plan: "Free",
+          active: false,
+        },
+        update: {
+          plan: "Free",
+          active: false,
+        },
+      }),
+      "Subscription save",
+    );
 
     return json({ success: true, newPlan: "Free" });
   }

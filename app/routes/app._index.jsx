@@ -13,7 +13,7 @@ import { authenticate } from "../shopify.server";
 import { getFooters, saveInstalledFooter, getFooter } from "../models/Footer.server";
 import { isFooterUnlocked } from "../utils/planUtils";
 import { updateShopFooterMetafield } from "../services/MetafieldService.server";
-import db from "../db.server";
+import db, { withDatabaseTimeout } from "../db.server";
 
 export const loader = async ({ request }) => {
   const { session } = await authenticate.admin(request);
@@ -22,7 +22,13 @@ export const loader = async ({ request }) => {
   const [{ currentPlan }, footers, installed] = await Promise.all([
     getStoredPlan(session.shop),
     getFooters(),
-    db.installedFooter.findUnique({ where: { shop: session.shop } }),
+    withDatabaseTimeout(
+      db.installedFooter.findUnique({ where: { shop: session.shop } }),
+      "Installed footer lookup",
+    ).catch((error) => {
+      console.warn(`Skipping installed footer lookup: ${error.message}`);
+      return null;
+    }),
   ]);
 
   return json({
@@ -48,9 +54,12 @@ export const action = async ({ request }) => {
     return json({ success: false, error: "Footer not found" }, { status: 404 });
   }
 
-  const subscription = await db.subscription.findUnique({
-    where: { shop: session.shop },
-  });
+  const subscription = await withDatabaseTimeout(
+    db.subscription.findUnique({
+      where: { shop: session.shop },
+    }),
+    "Subscription lookup",
+  ).catch(() => null);
   const currentPlan = subscription?.plan || "Free";
 
   if (!isFooterUnlocked(footerId, currentPlan)) {
@@ -64,9 +73,12 @@ export const action = async ({ request }) => {
     );
   }
 
-  const existingInstall = await db.installedFooter.findUnique({
-    where: { shop: session.shop },
-  });
+  const existingInstall = await withDatabaseTimeout(
+    db.installedFooter.findUnique({
+      where: { shop: session.shop },
+    }),
+    "Installed footer lookup",
+  ).catch(() => null);
   const customizationToSave =
     existingInstall?.footerId === footerId
       ? existingInstall.customizationData

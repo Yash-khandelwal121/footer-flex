@@ -15,7 +15,7 @@ import {
   Divider,
 } from "@shopify/polaris";
 import { authenticate } from "../shopify.server";
-import db from "../db.server";
+import db, { withDatabaseTimeout } from "../db.server";
 import { useState, useEffect } from "react";
 import { updateShopFooterMetafield } from "../services/MetafieldService.server";
 
@@ -31,9 +31,12 @@ export const loader = async ({ request }) => {
     fallbackPlan,
   });
 
-  const installed = await db.installedFooter.findUnique({
-    where: { shop: session.shop },
-  });
+  const installed = await withDatabaseTimeout(
+    db.installedFooter.findUnique({
+      where: { shop: session.shop },
+    }),
+    "Installed footer lookup",
+  ).catch(() => null);
 
   const customization = installed ? JSON.parse(installed.customizationData) : {};
 
@@ -53,9 +56,12 @@ export const action = async ({ request }) => {
   const hideCredits = formData.get("hideCredits") === "true";
   const trackingEnabled = formData.get("trackingEnabled") === "true";
 
-  const installed = await db.installedFooter.findUnique({
-    where: { shop: session.shop },
-  });
+  const installed = await withDatabaseTimeout(
+    db.installedFooter.findUnique({
+      where: { shop: session.shop },
+    }),
+    "Installed footer lookup",
+  ).catch(() => null);
 
   if (!installed) {
     return json({ success: false, error: "No active footer installed. Please select a template first!" }, { status: 400 });
@@ -70,12 +76,15 @@ export const action = async ({ request }) => {
   };
 
   // Save to database
-  await db.installedFooter.update({
-    where: { shop: session.shop },
-    data: {
-      customizationData: JSON.stringify(updatedData),
-    },
-  });
+  await withDatabaseTimeout(
+    db.installedFooter.update({
+      where: { shop: session.shop },
+      data: {
+        customizationData: JSON.stringify(updatedData),
+      },
+    }),
+    "Installed footer update",
+  );
 
   // Sync to Shopify
   const payload = {

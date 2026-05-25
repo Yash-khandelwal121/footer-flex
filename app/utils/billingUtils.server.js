@@ -1,4 +1,4 @@
-import db from "../db.server";
+import db, { withDatabaseTimeout } from "../db.server";
 import { PLAN_ADVANCED, PLAN_PRO } from "../billing.server";
 
 const BILLING_SYNC_TIMEOUT_MS = 8000;
@@ -32,7 +32,16 @@ export const getPlanFromBilling = (billingCheck) => {
 };
 
 export const getStoredPlan = async (shop) => {
-  const subscription = await db.subscription.findUnique({ where: { shop } });
+  let subscription = null;
+
+  try {
+    subscription = await withDatabaseTimeout(
+      db.subscription.findUnique({ where: { shop } }),
+      "Subscription lookup",
+    );
+  } catch (error) {
+    console.warn(`Skipping subscription lookup for ${shop}: ${error.message}`);
+  }
 
   return {
     currentPlan: subscription?.plan || "Free",
@@ -58,18 +67,21 @@ export const syncBillingPlan = async ({
 
     const currentPlan = getPlanFromBilling(billingCheck);
 
-    await db.subscription.upsert({
-      where: { shop },
-      create: {
-        shop,
-        plan: currentPlan,
-        active: currentPlan !== "Free",
-      },
-      update: {
-        plan: currentPlan,
-        active: currentPlan !== "Free",
-      },
-    });
+    await withDatabaseTimeout(
+      db.subscription.upsert({
+        where: { shop },
+        create: {
+          shop,
+          plan: currentPlan,
+          active: currentPlan !== "Free",
+        },
+        update: {
+          plan: currentPlan,
+          active: currentPlan !== "Free",
+        },
+      }),
+      "Subscription save",
+    );
 
     return currentPlan;
   } catch (error) {

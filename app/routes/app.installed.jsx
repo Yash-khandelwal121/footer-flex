@@ -13,15 +13,13 @@ import {
   Divider,
 } from "@shopify/polaris";
 import { authenticate } from "../shopify.server";
-import db from "../db.server";
-import { getFooter } from "../models/Footer.server";
+import db, { withDatabaseTimeout } from "../db.server";
+import { getFooter, getInstalledFooter } from "../models/Footer.server";
 
 export const loader = async ({ request }) => {
   const { session } = await authenticate.admin(request);
 
-  const installed = await db.installedFooter.findUnique({
-    where: { shop: session.shop },
-  });
+  const installed = await getInstalledFooter(session.shop);
 
   let activeFooter = null;
   let customization = null;
@@ -30,9 +28,12 @@ export const loader = async ({ request }) => {
     customization = JSON.parse(installed.customizationData);
   }
 
-  const sub = await db.subscription.findUnique({
-    where: { shop: session.shop },
-  });
+  const sub = await withDatabaseTimeout(
+    db.subscription.findUnique({
+      where: { shop: session.shop },
+    }),
+    "Subscription lookup",
+  ).catch(() => null);
 
   return json({
     installed,

@@ -16,10 +16,10 @@ import {
   Banner,
 } from "@shopify/polaris";
 import { authenticate } from "../shopify.server";
-import { getFooter, saveInstalledFooter } from "../models/Footer.server";
+import { getFooter, saveInstalledFooter, getInstalledFooter } from "../models/Footer.server";
 import { isFooterUnlocked } from "../utils/planUtils";
 import { updateShopFooterMetafield } from "../services/MetafieldService.server";
-import db from "../db.server";
+import db, { withDatabaseTimeout } from "../db.server";
 import { useState, useEffect } from "react";
 
 export const loader = async ({ request, params }) => {
@@ -32,7 +32,7 @@ export const loader = async ({ request, params }) => {
   const [footer, storedPlan, installed] = await Promise.all([
     getFooter(footerId),
     getStoredPlan(session.shop),
-    db.installedFooter.findUnique({ where: { shop: session.shop } }),
+    getInstalledFooter(session.shop),
   ]);
 
   if (!footer) {
@@ -73,9 +73,12 @@ export const action = async ({ request, params }) => {
     return null;
   }
 
-  const subscription = await db.subscription.findUnique({
-    where: { shop: session.shop },
-  });
+  const subscription = await withDatabaseTimeout(
+    db.subscription.findUnique({
+      where: { shop: session.shop },
+    }),
+    "Subscription lookup",
+  ).catch(() => null);
   const currentPlan = subscription?.plan || "Free";
 
   if (!isFooterUnlocked(footerId, currentPlan)) {
@@ -88,9 +91,7 @@ export const action = async ({ request, params }) => {
     );
   }
 
-  const existingInstall = await db.installedFooter.findUnique({
-    where: { shop: session.shop },
-  });
+  const existingInstall = await getInstalledFooter(session.shop);
   const customizationToSave =
     existingInstall?.footerId === footerId
       ? existingInstall.customizationData

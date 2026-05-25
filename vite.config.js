@@ -20,7 +20,13 @@ const normalizePublicUrl = (rawUrl) => {
   }
 };
 
-const publicUrl = normalizePublicUrl(process.env.SHOPIFY_APP_URL);
+const publicUrl = normalizePublicUrl(
+  process.env.SHOPIFY_APP_URL ||
+    process.env.VERCEL_PROJECT_PRODUCTION_URL ||
+    process.env.VERCEL_URL ||
+    process.env.RENDER_EXTERNAL_URL ||
+    process.env.HOST,
+);
 const publicHost = publicUrl?.hostname;
 
 export default defineConfig({
