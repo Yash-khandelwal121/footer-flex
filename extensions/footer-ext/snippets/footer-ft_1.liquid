@@ -1,0 +1,79 @@
+<div style="font-family: 'Inter', sans-serif;">
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 40px;">
+    <!-- Brand Column -->
+    <div style="flex: 1 1 280px;">
+      <h2 style="color: {{ data.textColor }}; font-size: 22px; font-weight: 700; margin: 0 0 12px 0; font-family: inherit;">
+        {{ data.logo }}
+      </h2>
+      <div style="font-size: 14px; color: {{ data.textColor }}; opacity: 0.75; line-height: 1.6; max-width: 320px; margin-bottom: 16px;">
+        {{ data.description }}
+      </div>
+      
+      <!-- Socials -->
+      {% if data.socials != blank %}
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px;">
+          {% if data.socials.facebook %}
+            <a href="{{ data.socials.facebook }}" target="_blank" style="width: 36px; height: 36px; border-radius: 50%; background: {{ data.accentColor | default: data.textColor }}22; border: 1px solid {{ data.accentColor | default: data.textColor }}44; display: flex; align-items: center; justify-content: center; font-size: 14px; text-decoration: none; color: {{ data.textColor }};">📘</a>
+          {% endif %}
+          {% if data.socials.instagram %}
+            <a href="{{ data.socials.instagram }}" target="_blank" style="width: 36px; height: 36px; border-radius: 50%; background: {{ data.accentColor | default: data.textColor }}22; border: 1px solid {{ data.accentColor | default: data.textColor }}44; display: flex; align-items: center; justify-content: center; font-size: 14px; text-decoration: none; color: {{ data.textColor }};">📸</a>
+          {% endif %}
+          {% if data.socials.twitter %}
+            <a href="{{ data.socials.twitter }}" target="_blank" style="width: 36px; height: 36px; border-radius: 50%; background: {{ data.accentColor | default: data.textColor }}22; border: 1px solid {{ data.accentColor | default: data.textColor }}44; display: flex; align-items: center; justify-content: center; font-size: 14px; text-decoration: none; color: {{ data.textColor }};">🐦</a>
+          {% endif %}
+          {% if data.socials.tiktok %}
+            <a href="{{ data.socials.tiktok }}" target="_blank" style="width: 36px; height: 36px; border-radius: 50%; background: {{ data.accentColor | default: data.textColor }}22; border: 1px solid {{ data.accentColor | default: data.textColor }}44; display: flex; align-items: center; justify-content: center; font-size: 14px; text-decoration: none; color: {{ data.textColor }};">🎵</a>
+          {% endif %}
+          {% if data.socials.youtube %}
+            <a href="{{ data.socials.youtube }}" target="_blank" style="width: 36px; height: 36px; border-radius: 50%; background: {{ data.accentColor | default: data.textColor }}22; border: 1px solid {{ data.accentColor | default: data.textColor }}44; display: flex; align-items: center; justify-content: center; font-size: 14px; text-decoration: none; color: {{ data.textColor }};">🎬</a>
+          {% endif %}
+          {% if data.socials.linkedin %}
+            <a href="{{ data.socials.linkedin }}" target="_blank" style="width: 36px; height: 36px; border-radius: 50%; background: {{ data.accentColor | default: data.textColor }}22; border: 1px solid {{ data.accentColor | default: data.textColor }}44; display: flex; align-items: center; justify-content: center; font-size: 14px; text-decoration: none; color: {{ data.textColor }};">💼</a>
+          {% endif %}
+          {% if data.socials.pinterest %}
+            <a href="{{ data.socials.pinterest }}" target="_blank" style="width: 36px; height: 36px; border-radius: 50%; background: {{ data.accentColor | default: data.textColor }}22; border: 1px solid {{ data.accentColor | default: data.textColor }}44; display: flex; align-items: center; justify-content: center; font-size: 14px; text-decoration: none; color: {{ data.textColor }};">📌</a>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Links Column -->
+    <div style="flex: 1 1 150px;">
+      <h3 style="color: {{ data.textColor }}; font-size: 14px; font-weight: 600; margin: 0 0 14px 0; text-transform: uppercase; letter-spacing: 1px;">
+        Quick Links
+      </h3>
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        {% for link in data.links %}
+          <a href="{{ link.url }}" style="color: {{ data.textColor }}; opacity: 0.7; font-size: 14px; text-decoration: none; transition: opacity 0.2s;">
+            {{ link.title }}
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Newsletter Column -->
+    {% if data.newsletterEnabled %}
+      <div style="flex: 1 1 220px;">
+        <h3 style="color: {{ data.textColor }}; font-size: 14px; font-weight: 600; margin: 0 0 14px 0; text-transform: uppercase; letter-spacing: 1px;">
+          {{ data.newsletterTitle | default: 'Newsletter' }}
+        </h3>
+        {% form 'customer', style: 'margin: 0;' %}
+          <input type="hidden" name="contact[tags]" value="newsletter">
+          <div style="display: flex; border-radius: 8px; overflow: hidden; border: 1px solid {{ data.textColor }}33;">
+            <input type="email" name="contact[email]" placeholder="your@email.com" required style="flex: 1; padding: 10px 14px; background: {{ data.textColor }}11; border: none; color: {{ data.textColor }}; font-size: 13px; outline: none;">
+            <button type="submit" style="padding: 10px 18px; background: {{ data.accentColor | default: data.textColor }}; color: #ffffff; border: none; font-weight: 600; font-size: 13px; cursor: pointer;">
+              Subscribe
+            </button>
+          </div>
+        {% endform %}
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Copyright -->
+  {% if data.copyrightText != blank %}
+    <div style="margin-top: 32px; padding-top: 16px; border-top: 1px solid {{ data.textColor }}22; font-size: 12px; color: {{ data.textColor }}; opacity: 0.5; text-align: center;">
+      {{ data.copyrightText }}
+    </div>
+  {% endif %}
+</div>

@@ -1,0 +1,30 @@
+# Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
+
+client_id = "a37bd61ae5a8a2c1cf6a5066339e62c3"
+application_url = "https://cheque-uncle-picks-writes.trycloudflare.com"
+embedded = true
+name = "Footer Flex "
+
+[webhooks]
+api_version = "2026-07"
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/app/uninstalled"
+  topics = [ "app/uninstalled" ]
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/app/scopes_update"
+  topics = [ "app/scopes_update" ]
+
+[access_scopes]
+# Customers: needed for newsletter form captures via theme extension
+# Note: Modern Shopify apps do not require any scopes to read or write app-owned metafields.
+scopes = "write_customers,read_customers"
+
+[auth]
+redirect_urls = [ "https://cheque-uncle-picks-writes.trycloudflare.com/auth/callback" ]
+
+[build]
+include_config_on_deploy = true
+automatically_update_urls_on_dev = true
+

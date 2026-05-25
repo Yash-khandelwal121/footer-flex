@@ -1,0 +1,79 @@
+<div style="font-family: 'Outfit', 'Montserrat', sans-serif; text-transform: uppercase; padding: 10px 0;">
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 32px;">
+    <!-- Brand details -->
+    <div style="flex: 1 1 300px;">
+      <h2 style="font-size: 32px; font-weight: 900; letter-spacing: -1px; line-height: 1; margin: 0 0 8px 0; border-bottom: 6px solid {{ data.accentColor | default: '#ffffff' }}; display: inline-block; padding-bottom: 4px; color: {{ data.textColor }}; font-family: inherit;">
+        {{ data.logo }}
+      </h2>
+      <div style="font-size: 12px; font-weight: 800; opacity: 0.9; line-height: 1.6; max-width: 340px; margin-top: 12px;">
+        {{ data.description }}
+      </div>
+    </div>
+
+    <!-- Links Grid -->
+    <div style="flex: 1 1 180px;">
+      <div style="font-size: 14px; font-weight: 800; letter-spacing: 1px; margin-bottom: 16px; border-left: 4px solid {{ data.accentColor | default: '#ffffff' }}; padding-left: 8px; color: {{ data.textColor }};">
+        Directory
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px; font-weight: 800;">
+        {% for link in data.links %}
+          <a href="{{ link.url }}" style="font-size: 12px; cursor: pointer; text-decoration: none; color: {{ data.textColor }}; padding: 4px 0; display: block;">
+            👉 {{ link.title }}
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Newsletter Box -->
+    {% if data.newsletterEnabled %}
+      <div style="flex: 1 1 240px;">
+        <div style="font-size: 14px; font-weight: 800; letter-spacing: 1px; margin-bottom: 16px; border-left: 4px solid {{ data.accentColor | default: '#ffffff' }}; padding-left: 8px; color: {{ data.textColor }};">
+          {{ data.newsletterTitle | default: 'Stay updated' }}
+        </div>
+        {% form 'customer', style: 'margin: 0;' %}
+          <input type="hidden" name="contact[tags]" value="newsletter">
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <input type="email" name="contact[email]" placeholder="YOUR EMAIL ADDRESS" required style="padding: 10px; background: #ffffff; border: 3px solid {{ data.textColor }}; color: #000000; fontWeight: 800; fontSize: 11px; outline: none; border-radius: 0;">
+            <button type="submit" style="padding: 10px; background: {{ data.accentColor | default: '#ffffff' }}; color: {% if data.bgColor == '#ffffff' %}#000000{% else %}{{ data.bgColor }}{% endif %}; border: 3px solid {{ data.textColor }}; font-weight: 900; letter-spacing: 1px; cursor: pointer; text-transform: uppercase;">
+              SUBSCRIBE NOW
+            </button>
+          </div>
+        {% endform %}
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Social Media Row -->
+  {% if data.socials != blank %}
+    <div style="display: flex; gap: 12px; margin-top: 32px; flex-wrap: wrap;">
+      {% if data.socials.facebook %}
+        <a href="{{ data.socials.facebook }}" target="_blank" style="padding: 6px 12px; background: #ffffff; color: #000000; font-weight: 800; border: 3px solid {{ data.textColor }}; text-decoration: none; font-size: 11px; display: inline-flex; align-items: center; gap: 6px;">📘 Facebook</a>
+      {% endif %}
+      {% if data.socials.instagram %}
+        <a href="{{ data.socials.instagram }}" target="_blank" style="padding: 6px 12px; background: #ffffff; color: #000000; font-weight: 800; border: 3px solid {{ data.textColor }}; text-decoration: none; font-size: 11px; display: inline-flex; align-items: center; gap: 6px;">📸 Instagram</a>
+      {% endif %}
+      {% if data.socials.twitter %}
+        <a href="{{ data.socials.twitter }}" target="_blank" style="padding: 6px 12px; background: #ffffff; color: #000000; font-weight: 800; border: 3px solid {{ data.textColor }}; text-decoration: none; font-size: 11px; display: inline-flex; align-items: center; gap: 6px;">🐦 Twitter</a>
+      {% endif %}
+      {% if data.socials.tiktok %}
+        <a href="{{ data.socials.tiktok }}" target="_blank" style="padding: 6px 12px; background: #ffffff; color: #000000; font-weight: 800; border: 3px solid {{ data.textColor }}; text-decoration: none; font-size: 11px; display: inline-flex; align-items: center; gap: 6px;">🎵 Tiktok</a>
+      {% endif %}
+      {% if data.socials.youtube %}
+        <a href="{{ data.socials.youtube }}" target="_blank" style="padding: 6px 12px; background: #ffffff; color: #000000; font-weight: 800; border: 3px solid {{ data.textColor }}; text-decoration: none; font-size: 11px; display: inline-flex; align-items: center; gap: 6px;">🎬 Youtube</a>
+      {% endif %}
+      {% if data.socials.linkedin %}
+        <a href="{{ data.socials.linkedin }}" target="_blank" style="padding: 6px 12px; background: #ffffff; color: #000000; font-weight: 800; border: 3px solid {{ data.textColor }}; text-decoration: none; font-size: 11px; display: inline-flex; align-items: center; gap: 6px;">💼 Linkedin</a>
+      {% endif %}
+      {% if data.socials.pinterest %}
+        <a href="{{ data.socials.pinterest }}" target="_blank" style="padding: 6px 12px; background: #ffffff; color: #000000; font-weight: 800; border: 3px solid {{ data.textColor }}; text-decoration: none; font-size: 11px; display: inline-flex; align-items: center; gap: 6px;">📌 Pinterest</a>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  <!-- Copyright -->
+  {% if data.copyrightText != blank %}
+    <div style="margin-top: 40px; padding-top: 20px; border-top: 4px solid {{ data.textColor }}; font-size: 10px; font-weight: 800; text-align: center; opacity: 0.9; color: {{ data.textColor }};">
+      {{ data.copyrightText }}
+    </div>
+  {% endif %}
+</div>

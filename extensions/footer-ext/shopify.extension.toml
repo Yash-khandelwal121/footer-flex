@@ -1,0 +1,7 @@
+api_version = "2025-01"
+
+[[extensions]]
+name = "Footer Flex UI"
+handle = "footer-flex-ui"
+uid = "843b802c-b757-cc1d-3e0c-744a284344ee89057226"
+type = "theme"

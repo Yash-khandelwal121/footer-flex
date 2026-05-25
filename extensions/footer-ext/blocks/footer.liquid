@@ -1,0 +1,76 @@
+{% assign active_footer = shop.metafields.footer_flex.active_footer.value %}
+
+{% if active_footer != blank %}
+  {% assign footer_id = active_footer.footerId %}
+  {% assign data = active_footer.customization %}
+  
+  {% if data.customCss != blank %}
+    <style>
+      {{ data.customCss }}
+    </style>
+  {% endif %}
+  
+  <div class="footer-flex-container" style="background-color: {{ data.bgColor }}; color: {{ data.textColor }}; padding: 60px 40px;">
+    {% case footer_id %}
+      {% when 'ft_1' %}
+        {% render 'footer-ft_1', data: data %}
+      {% when 'ft_2' %}
+        {% render 'footer-ft_2', data: data %}
+      {% when 'ft_3' %}
+        {% render 'footer-ft_3', data: data %}
+      {% when 'ft_4' %}
+        {% render 'footer-ft_4', data: data %}
+      {% when 'ft_5' %}
+        {% render 'footer-ft_5', data: data %}
+      {% when 'ft_6' %}
+        {% render 'footer-ft_6', data: data %}
+      {% else %}
+        {% render 'footer-default', data: data %}
+    {% endcase %}
+
+    {% unless data.hideCredits %}
+      <div class="footer-flex-credits" style="text-align: center; margin-top: 32px; font-size: 11px; opacity: 0.6; border-top: 1px solid {{ data.textColor }}11; padding-top: 16px; font-family: 'Inter', sans-serif;">
+        <a href="https://apps.shopify.com" target="_blank" style="color: {{ data.textColor }}; text-decoration: none; font-weight: 500; letter-spacing: 0.5px;">
+          Powered by <span style="font-weight: 700; color: {{ data.accentColor | default: data.textColor }}">Footer Flex</span>
+        </a>
+      </div>
+    {% endunless %}
+  </div>
+
+  {% if data.trackingEnabled %}
+    <script>
+      (function() {
+        document.addEventListener("DOMContentLoaded", function() {
+          const container = document.querySelector(".footer-flex-container");
+          if (!container) return;
+          container.querySelectorAll("a").forEach(link => {
+            link.addEventListener("click", function(e) {
+              const href = this.getAttribute("href");
+              const label = this.innerText.trim() || this.getAttribute("aria-label") || "Icon/Badge";
+              console.log("[Footer Flex Analytics] Interaction tracked:", {
+                timestamp: new Date().toISOString(),
+                linkText: label,
+                destinationUrl: href,
+                shop: {{ shop.permanent_domain | json }}
+              });
+            });
+          });
+        });
+      })();
+    </script>
+  {% endif %}
+{% else %}
+  {% if request.design_mode %}
+    <div style="padding: 20px; text-align: center; border: 1px dashed #ccc;">
+      Please select and publish a footer from the Footer Flex app.
+    </div>
+  {% endif %}
+{% endif %}
+
+{% schema %}
+{
+  "name": "Flex Footer",
+  "target": "section",
+  "settings": []
+}
+{% endschema %}

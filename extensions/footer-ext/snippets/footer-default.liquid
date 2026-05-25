@@ -1,0 +1,41 @@
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 40px; font-family: inherit;">
+  <div style="flex: 1 1 300px;">
+    <h2 style="color: {{ data.textColor }}; font-size: 2em; margin: 0 0 20px 0;">{{ data.logo }}</h2>
+    <div style="opacity: 0.8; line-height: 1.6;">
+      {{ data.description }}
+    </div>
+  </div>
+  
+  <div style="flex: 1 1 150px;">
+    <h3 style="color: {{ data.textColor }}; font-size: 1.2em; margin: 0 0 15px 0;">Quick Links</h3>
+    <div style="display: flex; flex-direction: column; gap: 10px;">
+      {% for link in data.links %}
+        <a href="{{ link.url }}" style="color: {{ data.textColor }}; opacity: 0.8; text-decoration: none;">
+          {{ link.title }}
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div style="flex: 1 1 150px;">
+    <h3 style="color: {{ data.textColor }}; font-size: 1.2em; margin: 0 0 15px 0;">Follow Us</h3>
+    <div style="display: flex; gap: 15px;">
+      {% comment %} We don't have a real loop over objects in liquid without knowing keys, so we check common ones {% endcomment %}
+      {% if data.socials.facebook %}
+        <a href="{{ data.socials.facebook }}" style="color: {{ data.textColor }}; opacity: 0.8;">FB</a>
+      {% endif %}
+      {% if data.socials.instagram %}
+        <a href="{{ data.socials.instagram }}" style="color: {{ data.textColor }}; opacity: 0.8;">IG</a>
+      {% endif %}
+      {% if data.socials.twitter %}
+        <a href="{{ data.socials.twitter }}" style="color: {{ data.textColor }}; opacity: 0.8;">TW</a>
+      {% endif %}
+      {% if data.socials.tiktok %}
+        <a href="{{ data.socials.tiktok }}" style="color: {{ data.textColor }}; opacity: 0.8;">TK</a>
+      {% endif %}
+      {% if data.socials.linkedin %}
+        <a href="{{ data.socials.linkedin }}" style="color: {{ data.textColor }}; opacity: 0.8;">IN</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
